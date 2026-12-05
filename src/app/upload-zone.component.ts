@@ -1,7 +1,8 @@
 import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter, signal } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, RefreshCw, UploadCloud, CheckCircle2, Scissors, Loader2, FileEdit, AlertCircle, Clock, Download } from 'lucide-angular';
+import { LucideAngularModule, RefreshCw, UploadCloud, CheckCircle2, Scissors, Loader2, FileEdit, AlertCircle, Clock, Download, Eye, BookOpen } from 'lucide-angular';
+import { LayoutAnalysisReport } from './pdf-layout.types';
 
 @Component({
   selector: 'app-upload-zone',
@@ -45,7 +46,7 @@ import { LucideAngularModule, RefreshCw, UploadCloud, CheckCircle2, Scissors, Lo
             type="file" 
             #fileInput 
             class="hidden"
-            accept="application/pdf,text/html" 
+            accept="application/pdf,.pdf,text/html,.html,.htm" 
             (change)="onFileSelected($event, fileInput)"
             [disabled]="isProcessing"
             title="Click để tải tài liệu lên"
@@ -63,9 +64,9 @@ import { LucideAngularModule, RefreshCw, UploadCloud, CheckCircle2, Scissors, Lo
                   <span class="block">Kéo thả vào đây</span>
                 </p>
                 <p class="text-xs text-slate-600 mt-2">
-                  <span class="block">PDF (max 100 - 150 trang / 50MB / 120K token)</span>
-                  <span class="block">HTML (max 10MB / 150K token)</span>
-                  <span class="block mt-1 text-[11px] text-slate-500">[Giới hạn số lượng trang, số từ chỉ là ước đoán nhanh gọn, công cụ dựa vào lượng token đầu vào, dung lượng của file để đặt giới hạn]</span>
+                  <span class="block">PDF (tối đa 250MB · 500K token · tự chia lô file lớn)</span>
+                  <span class="block">HTML (tối đa 50MB sạch / 250MB gồm ảnh · 400K token)</span>
+                  <span class="block mt-1 text-[11px] text-slate-500">[Tài liệu dung lượng lớn hoặc nhiều trang sẽ được tự động chia lô xử lý an toàn, không tràn bộ nhớ]</span>
                 </p>
               </div>
             </div>
@@ -85,12 +86,16 @@ import { LucideAngularModule, RefreshCw, UploadCloud, CheckCircle2, Scissors, Lo
 
               <div class="flex items-center gap-2 mt-1 flex-wrap justify-center">
                 @if (hasOriginalFile) {
-                  <button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 shadow-sm rounded-lg transition-all cursor-pointer" (click)="downloadOriginal.emit(); $event.stopPropagation()">
+                  <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 shadow-xs rounded-lg transition-all cursor-pointer" (click)="previewFile.emit(); $event.stopPropagation()">
+                    <lucide-icon [img]="Eye" class="w-3.5 h-3.5" aria-hidden="true"></lucide-icon>
+                    Xem file gốc
+                  </button>
+                  <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 shadow-xs rounded-lg transition-all cursor-pointer" (click)="downloadOriginal.emit(); $event.stopPropagation()">
                     <lucide-icon [img]="Download" class="w-3.5 h-3.5" aria-hidden="true"></lucide-icon>
                     Tải file gốc
                   </button>
                 }
-                <button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 shadow-sm rounded-lg transition-all cursor-pointer" (click)="fileInput.click(); $event.stopPropagation()">
+                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 shadow-xs rounded-lg transition-all cursor-pointer" (click)="fileInput.click(); $event.stopPropagation()">
                   <lucide-icon [img]="UploadCloud" class="w-3.5 h-3.5" aria-hidden="true"></lucide-icon>
                   Tải tệp mới
                 </button>
@@ -109,20 +114,29 @@ import { LucideAngularModule, RefreshCw, UploadCloud, CheckCircle2, Scissors, Lo
               </div>
 
               @if (selectedFile?.type === 'application/pdf' && pdfTotalPages > 0) {
-                <div class="w-full max-w-[240px] mt-2 p-2.5 bg-slate-50 border border-slate-200 rounded-lg" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" tabindex="0">
-                  <div class="flex items-center gap-1.5 mb-2 text-slate-700">
-                    <lucide-icon [img]="Scissors" class="w-3.5 h-3.5" aria-hidden="true"></lucide-icon>
-                    <span class="text-xs font-medium">Cắt trang (Tổng: {{ pdfTotalPages }})</span>
+                <div class="w-full max-w-[260px] mt-2 p-2.5 bg-slate-50 border border-slate-200 rounded-lg" (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()" tabindex="0">
+                  <div class="flex items-center justify-between gap-2 mb-2 text-slate-700">
+                    <div class="flex items-center gap-1.5">
+                      <lucide-icon [img]="Scissors" class="w-3.5 h-3.5" aria-hidden="true"></lucide-icon>
+                      <span class="text-xs font-medium tabular-nums">Cắt trang ({{ pdfTotalPages }} tr.)</span>
+                    </div>
+                    <button
+                      type="button"
+                      (click)="previewFile.emit(); $event.stopPropagation()"
+                      class="text-[11px] font-semibold text-indigo-700 hover:text-indigo-800 hover:underline cursor-pointer whitespace-nowrap"
+                    >
+                      Xem từng trang
+                    </button>
                   </div>
                   <div class="flex items-center gap-2">
                     <div class="flex-1 relative">
                       <span class="absolute inset-y-0 left-2 flex items-center text-[10px] text-slate-500 font-medium">Từ</span>
-                      <input type="number" [ngModel]="pdfStartPage" (ngModelChange)="onStartPageChange($event)" min="1" [max]="pdfTotalPages" class="w-full pl-6 pr-1 py-1 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-white text-center">
+                      <input type="number" [ngModel]="pdfStartPage" (ngModelChange)="onStartPageChange($event)" min="1" [max]="pdfTotalPages" class="w-full pl-6 pr-1 py-1 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-white text-center tabular-nums">
                     </div>
                     <span class="text-slate-400 text-xs">-</span>
                     <div class="flex-1 relative">
                       <span class="absolute inset-y-0 left-2 flex items-center text-[10px] text-slate-500 font-medium">Đến</span>
-                      <input type="number" [ngModel]="pdfEndPage" (ngModelChange)="onEndPageChange($event)" min="1" [max]="pdfTotalPages" class="w-full pl-8 pr-1 py-1 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-white text-center">
+                      <input type="number" [ngModel]="pdfEndPage" (ngModelChange)="onEndPageChange($event)" min="1" [max]="pdfTotalPages" class="w-full pl-8 pr-1 py-1 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all bg-white text-center tabular-nums">
                     </div>
                   </div>
                 </div>
@@ -153,8 +167,65 @@ import { LucideAngularModule, RefreshCw, UploadCloud, CheckCircle2, Scissors, Lo
                 </div>
               }
 
+              <!-- Automated Layout Analysis: Bibliographic & Reference Sections -->
+              @if (isScanningLayout || layoutAnalysis) {
+                <div class="w-full max-w-[260px] mt-1 p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-left space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-800">
+                      <lucide-icon [img]="BookOpen" class="w-3.5 h-3.5 text-indigo-600 shrink-0" aria-hidden="true"></lucide-icon>
+                      Layout Analysis
+                    </span>
+                    <button
+                      type="button"
+                      (click)="rescanLayout.emit()"
+                      [disabled]="isScanningLayout || isProcessing"
+                      class="text-[10px] font-medium text-indigo-700 hover:text-indigo-800 bg-white border border-slate-200 hover:border-indigo-300 px-2 py-0.5 rounded transition-colors cursor-pointer disabled:opacity-50"
+                      title="Quét lại mục Tài liệu tham khảo"
+                    >
+                      Quét lại
+                    </button>
+                  </div>
+
+                  @if (isScanningLayout) {
+                    <div class="flex items-center gap-1.5 text-[11px] text-slate-600">
+                      <lucide-icon [img]="Loader2" class="w-3 h-3 animate-spin text-indigo-600 shrink-0" aria-hidden="true"></lucide-icon>
+                      <span>Đang quét tự động mục tham khảo...</span>
+                    </div>
+                  } @else if (layoutAnalysis?.hasReferences) {
+                    <div class="text-[11px] text-slate-700 leading-snug space-y-1">
+                      <div class="font-medium text-emerald-800">
+                        Phát hiện {{ layoutAnalysis!.referenceSectionCount }} mục · {{ layoutAnalysis!.referenceEntryCount }} trích dẫn
+                        @if (layoutAnalysis!.sourceType === 'pdf' && layoutAnalysis!.referencePages.length > 0) {
+                          <span class="text-slate-600 font-normal">(trang {{ layoutAnalysis!.referencePages.join(', ') }})</span>
+                        }
+                      </div>
+                      <div class="text-[10px] text-slate-600">{{ layoutAnalysis!.detectedStyleLabel }}</div>
+                      <label class="flex items-start gap-1.5 pt-1 border-t border-slate-200/80 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          [checked]="enableBibliographyFormatting"
+                          (change)="onBibToggleChange($event)"
+                          class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                        />
+                        <span class="text-[10px] text-slate-700 leading-tight">
+                          Định dạng chuyên biệt mục tham khảo (hanging indent, căn trái, bảo toàn DOI/PMID)
+                        </span>
+                      </label>
+                    </div>
+                  } @else if (layoutAnalysis) {
+                    <div class="text-[10px] text-slate-500 leading-snug">
+                      Đã quét {{ layoutAnalysis.scannedPageCount }} {{ layoutAnalysis.sourceType === 'pdf' ? 'trang' : 'tệp HTML' }} — chưa phát hiện mục Tài liệu tham khảo / Bibliography.
+                    </div>
+                  }
+                </div>
+              }
+
               <div class="flex items-center gap-2 mt-2 flex-wrap justify-center">
-                <button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-transparent border border-slate-300 hover:bg-white hover:text-slate-900 hover:shadow-sm rounded-md transition-all cursor-pointer" (click)="fileInput.click(); $event.stopPropagation()">
+                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 shadow-xs rounded-md transition-all cursor-pointer whitespace-nowrap" (click)="previewFile.emit(); $event.stopPropagation()">
+                  <lucide-icon [img]="Eye" class="w-3.5 h-3.5" aria-hidden="true"></lucide-icon>
+                  <span>{{ selectedFile?.type === 'application/pdf' ? 'Xem từng trang PDF' : 'Xem file tải lên' }}</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-transparent border border-slate-300 hover:bg-white hover:text-slate-900 hover:shadow-sm rounded-md transition-all cursor-pointer whitespace-nowrap" (click)="fileInput.click(); $event.stopPropagation()">
                   <lucide-icon [img]="FileEdit" class="w-3.5 h-3.5" aria-hidden="true"></lucide-icon>
                   Chọn file khác
                 </button>
@@ -183,6 +254,8 @@ export class UploadZoneComponent {
   readonly AlertCircle = AlertCircle;
   readonly Clock = Clock;
   readonly Download = Download;
+  readonly Eye = Eye;
+  readonly BookOpen = BookOpen;
 
   @Input() isProcessing = false;
   @Input() hasFile = false;
@@ -198,11 +271,17 @@ export class UploadZoneComponent {
   @Input() currentMaxTokens = 0;
   @Input() tokenPercentage = 0;
   @Input() error: string | null = null;
+  @Input() layoutAnalysis: LayoutAnalysisReport | null = null;
+  @Input() isScanningLayout = false;
+  @Input() enableBibliographyFormatting = true;
 
   @Output() fileChange = new EventEmitter<File>();
   @Output() pageChange = new EventEmitter<{ start: number; end: number }>();
   @Output() resetApp = new EventEmitter<void>();
   @Output() downloadOriginal = new EventEmitter<void>();
+  @Output() previewFile = new EventEmitter<void>();
+  @Output() toggleBibliographyFormatting = new EventEmitter<boolean>();
+  @Output() rescanLayout = new EventEmitter<void>();
 
   isDragging = signal<boolean>(false);
 
@@ -246,4 +325,10 @@ export class UploadZoneComponent {
   onEndPageChange(val: number) {
     this.pageChange.emit({ start: this.pdfStartPage, end: val });
   }
+
+  onBibToggleChange(event: Event) {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.toggleBibliographyFormatting.emit(checked);
+  }
 }
+

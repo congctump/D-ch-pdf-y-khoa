@@ -36,9 +36,9 @@ export type ProviderPreset = 'gemini' | 'openai' | 'deepseek' | 'vilao' | 'custo
           
           <!-- Provider Selection Cards / Tabs -->
           <div>
-            <label class="text-xs uppercase text-slate-600 font-bold tracking-wider block mb-2.5">
+            <div class="text-xs uppercase text-slate-600 font-bold tracking-wider block mb-2.5">
               1. CHỌN NHÀ CUNG CẤP AI (PROVIDER)
-            </label>
+            </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               
               <!-- Gemini -->

@@ -10,7 +10,7 @@ import { SearchBarComponent } from './search-bar.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header class="bg-white border-b border-slate-200 relative z-40">
-      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-3 md:h-16 md:py-0 flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-0">
+      <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-3 md:h-16 md:py-0 flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-0">
         <div class="flex items-center gap-4">
           <!-- Logo and Title -->
           <div class="flex items-center gap-2">
@@ -110,7 +110,7 @@ import { SearchBarComponent } from './search-bar.component';
 
         </div>
         
-        <app-search-bar [isProcessing]="isProcessing"></app-search-bar>
+        <app-search-bar [isProcessing]="isProcessing" (activateTranslateSkill)="activateTranslateSkill.emit()"></app-search-bar>
       </div>
     </header>
   `
@@ -128,6 +128,7 @@ export class HeaderControlsComponent {
   
   @Output() modelChange = new EventEmitter<'gemini-3.6-flash-high' | 'gemini-pro-latest' | 'gemini-flash-latest'>();
   @Output() openApiKeyModal = new EventEmitter<void>();
+  @Output() activateTranslateSkill = new EventEmitter<void>();
 
   getDomain(url: string): string {
     if (!url) return '';

@@ -24,16 +24,28 @@ import { TranslationMode } from './app';
           </p>
           <div class="space-y-3">
             <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer hover:bg-slate-50 transition-colors"
+                   [class.border-indigo-600]="modeControl.value === 'pdf_layout'"
+                   [class.bg-indigo-50]="modeControl.value === 'pdf_layout'">
+              <input type="radio" value="pdf_layout" [formControl]="modeControl" class="text-indigo-600 focus:ring-indigo-600 mt-0.5">
+              <span class="text-sm font-medium text-slate-900">Y Khoa &amp; Khoa học + Dàn trang PDF (/translate)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer hover:bg-slate-50 transition-colors"
+                   [class.border-indigo-600]="modeControl.value === 'beautify_translated_pdf'"
+                   [class.bg-indigo-50]="modeControl.value === 'beautify_translated_pdf'">
+              <input type="radio" value="beautify_translated_pdf" [formControl]="modeControl" class="text-indigo-600 focus:ring-indigo-600 mt-0.5">
+              <span class="text-sm font-medium text-slate-900">Làm đẹp PDF đã dịch bằng AI (PDF → PDF hoàn mỹ)</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer hover:bg-slate-50 transition-colors"
+                   [class.border-indigo-600]="modeControl.value === 'translated_pdf_to_html'"
+                   [class.bg-indigo-50]="modeControl.value === 'translated_pdf_to_html'">
+              <input type="radio" value="translated_pdf_to_html" [formControl]="modeControl" class="text-indigo-600 focus:ring-indigo-600 mt-0.5">
+              <span class="text-sm font-medium text-slate-900">Chuyển PDF đã dịch sang HTML đẹp</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer hover:bg-slate-50 transition-colors"
                    [class.border-indigo-600]="modeControl.value === 'zero_math'"
                    [class.bg-indigo-50]="modeControl.value === 'zero_math'">
               <input type="radio" value="zero_math" [formControl]="modeControl" class="text-indigo-600 focus:ring-indigo-600 mt-0.5">
               <span class="text-sm font-medium text-slate-900">Tài liệu khoa học xã hội</span>
-            </label>
-            <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer hover:bg-slate-50 transition-colors"
-                   [class.border-indigo-600]="modeControl.value === 'zero_svg'"
-                   [class.bg-indigo-50]="modeControl.value === 'zero_svg'">
-              <input type="radio" value="zero_svg" [formControl]="modeControl" class="text-indigo-600 focus:ring-indigo-600 mt-0.5">
-              <span class="text-sm font-medium text-slate-900">Tài liệu khoa học nói chung</span>
             </label>
             <label class="flex items-center gap-3 p-3 border rounded-xl cursor-pointer hover:bg-slate-50 transition-colors"
                    [class.border-indigo-600]="modeControl.value === 'normal'"
@@ -72,14 +84,14 @@ export class SettingsModalComponent {
 
   @Input() set initialMode(mode: TranslationMode | null) {
     if (mode) {
-      this.modeControl.setValue(mode);
+      this.modeControl.setValue(mode === 'zero_svg' ? 'pdf_layout' : mode);
     }
   }
 
   @Output() save = new EventEmitter<TranslationMode>();
   @Output() closeModal = new EventEmitter<void>();
 
-  modeControl = new FormControl<TranslationMode>('zero_math', { nonNullable: true });
+  modeControl = new FormControl<TranslationMode>('pdf_layout', { nonNullable: true });
 
   onSave() {
     this.save.emit(this.modeControl.value);

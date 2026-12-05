@@ -10,6 +10,7 @@ export interface TranslatedDoc {
   model?: string;
   timestamp: number;
   content: string;
+  summary?: string;
   pdfHash?: string;
   originalFileBlob?: Blob;
   originalFileMimeType?: string;

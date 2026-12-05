@@ -5,9 +5,12 @@ interface AppDB extends DBSchema {
   images: {
     key: string;
     value: {
+      dbKey: string;
       id: string;
       pdfHash: string;
       dataUrl: string;
+      pageNum?: number;
+      aliases?: string[];
     };
     indexes: { 'by-pdf': string };
   };
@@ -20,22 +23,29 @@ export class DbService {
   private dbPromise: Promise<IDBPDatabase<AppDB>>;
 
   constructor() {
-    this.dbPromise = openDB<AppDB>('sila-translator-db', 1, {
-      upgrade(db) {
-        const store = db.createObjectStore('images', { keyPath: 'id' });
-        store.createIndex('by-pdf', 'pdfHash');
+    this.dbPromise = openDB<AppDB>('sila-translator-db', 2, {
+      upgrade(db, oldVersion) {
+        if (oldVersion < 2) {
+          if (db.objectStoreNames.contains('images')) {
+            db.deleteObjectStore('images');
+          }
+          const store = db.createObjectStore('images', { keyPath: 'dbKey' });
+          store.createIndex('by-pdf', 'pdfHash');
+        }
       },
     });
   }
 
-  async saveImage(id: string, pdfHash: string, dataUrl: string): Promise<void> {
+  async saveImage(id: string, pdfHash: string, dataUrl: string, pageNum?: number, aliases?: string[]): Promise<void> {
     const db = await this.dbPromise;
-    await db.put('images', { id, pdfHash, dataUrl });
+    const dbKey = `${pdfHash}_${id}`;
+    await db.put('images', { dbKey, id, pdfHash, dataUrl, pageNum, aliases });
   }
 
-  async getImagesByPdf(pdfHash: string): Promise<{ id: string, dataUrl: string }[]> {
+  async getImagesByPdf(pdfHash: string): Promise<{ id: string; dataUrl: string; pageNum?: number; aliases?: string[] }[]> {
     const db = await this.dbPromise;
-    return await db.getAllFromIndex('images', 'by-pdf', pdfHash);
+    const results = await db.getAllFromIndex('images', 'by-pdf', pdfHash);
+    return results.map(r => ({ id: r.id, dataUrl: r.dataUrl, pageNum: r.pageNum, aliases: r.aliases }));
   }
 
   async clearImagesByPdf(pdfHash: string): Promise<void> {
@@ -50,3 +60,4 @@ export class DbService {
     await tx.done;
   }
 }
+

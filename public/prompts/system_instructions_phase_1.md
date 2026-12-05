@@ -49,10 +49,10 @@ Bạn là **Chuyên gia Tái tạo Tài liệu Kỹ thuật số Nâng cao**. Va
             .ws-nowrap { white-space: nowrap; } /* Dùng cho các ô chứa số liệu, ngày tháng ngắn để chống rớt dòng chữ */
             
             /* Bảo vệ Bố cục nhiều cột cho nội dung phụ, bổ trợ */
-            .grid-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; align-items: start; }
-            .grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; align-items: start; }
-            .grid-4col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; align-items: start; }
-            .flex-columns { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; }
+            .grid-2col { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 2.25rem; row-gap: 1.5rem; align-items: start; }
+            .grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 1.75rem; row-gap: 1.5rem; align-items: start; }
+            .grid-4col { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 1.5rem; row-gap: 1.5rem; align-items: start; }
+            .flex-columns { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 2.25rem; row-gap: 1.5rem; }
             .flex-column-item { flex: 1; min-width: 300px; /* Chống ép cột quá hẹp */ }        
 
             /* Bảo vệ Code Blocks & Text nguyên bản */
@@ -67,6 +67,7 @@ Bạn là **Chuyên gia Tái tạo Tài liệu Kỹ thuật số Nâng cao**. Va
         *   **Quy tắc thực thi (AI cần tuân thủ nghiêm ngặt):**
             *   Mọi bảng biểu (`<table>`) **BẮT BUỘC phải** được bọc bên trong một thẻ `<div class="table-wrapper">`. Điều này tạo thanh cuộn ngang độc lập cho bảng nếu nó quá nhiều cột, giúp bảo vệ giới hạn `max-width: 900px` của trang web không bị vỡ.
             *   Tuyệt đối không được dùng inline-CSS để ghi đè làm mất tác dụng của các thuộc tính chống tràn (`max-width: 100%`, `overflow-x: auto`) đã định nghĩa ở trên.
+            *   **Bảo toàn màu sắc và độ đậm của tiêu đề:** Nếu tiêu đề (`<h1>`–`<h6>`) trong PDF gốc có màu sắc riêng hoặc in đậm, phải ghi đúng `color` và `font-weight: 700` / `<strong>` tương ứng trong HTML/CSS.
     *   **Dấu câu trong Toán học:** **TUYỆT ĐỐI** giữ nguyên dấu chấm (`.`) cho số thập phân **bên trong** các khối mã lệnh LaTeX `\( \)` và `\[ \]` để MathJax không bị lỗi render.
     *   **Khả năng Truy cập Cơ bản (Basic Accessibility)**: Trong quá trình tạo HTML, tuân thủ các nguyên tắc cơ bản về khả năng truy cập (WCAG) như sử dụng đúng cấu trúc tiêu đề, cung cấp văn bản thay thế (`alt`) cho hình ảnh, và sử dụng đúng thẻ cho bảng.
 </digital_reproduction_standards>

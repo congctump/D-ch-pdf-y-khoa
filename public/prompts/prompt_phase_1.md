@@ -15,9 +15,9 @@ Hãy gọi lại và áp dụng tuyệt đối **"Thứ tự Ưu tiên KHÔNG TH
 <technical_checklist>
 **[B] CHECKLIST KỸ THUẬT QUAN TRỌNG:**
 *   **Bảo toàn Bố cục & Cấu trúc gốc (Layout Preservation):** Tái tạo trung thực cấu trúc trực quan của tài liệu gốc:
-    *   **Bố cục 2 cột / đa cột:** Nếu tài liệu gốc có 2 cột, sử dụng CSS Grid (`.grid-2col`, `display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;`) để bảo toàn layout đối xứng trên màn hình desktop.
+    *   **Bố cục 2 cột / đa cột:** Nếu tài liệu gốc có 2 cột, sử dụng CSS Grid (`.grid-2col`, `display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 2.25rem; row-gap: 1.5rem;`) để bảo toàn layout đối xứng, có khoảng cách thoáng rõ giữa 2 cột trên màn hình desktop.
     *   **Khối thông tin / Hộp ghi chú / Cards:** Giữ nguyên các hộp tóm tắt (abstract), callout box, thông tin tác giả, ghi chú bên lề bằng các class `.callout-box`, `.info-card`.
-    *   **Phân cấp tiêu đề:** Giữ nguyên toàn bộ cấu trúc phân cấp từ tiêu đề chính (`<h1>`), đề mục (`<h2>`, `<h3>`), danh sách (`<ul>`, `<ol>`).
+    *   **Phân cấp, Màu sắc & In đậm Tiêu đề:** Giữ nguyên toàn bộ cấu trúc phân cấp, **màu sắc chữ (`color`) và độ đậm (`font-weight: 700` / `<strong>`)** của tiêu đề (`<h1>`–`<h3>`), danh sách (`<ul>`, `<ol>`).
 *   **Bảng biểu (Tables):** BẮT BUỘC bọc mọi `<table>` bằng `<div class="table-wrapper">` (áp dụng CSS cơ sở trong SI) để chống tràn ngang và bảo toàn 100% dữ liệu.
 *   **Công thức Toán học:** Phải dùng cú pháp LaTeX `\(\)` và `\[\]`. BẮT BUỘC nhúng thẻ `<script>` MathJax vào `<head>`. (Giữ nguyên dấu chấm `.` thập phân bên trong block LaTeX).
 *   **TUYỆT ĐỐI KHÔNG** bọc các cú pháp LaTeX (cả `\( \)` và `\[ \]`) bên trong các thẻ HTML như `<code>` hay `<pre>`.
@@ -47,8 +47,15 @@ Nếu có vấn đề hãy Tự động tối ưu lại CSS/HTML.
 * Đừng bỏ sót ảnh nào nếu nó đóng vai trò quan trọng trong việc truyền tải nội dung của tài liệu.
 </image_handling>
 
+<completeness_guarantee>
+**[E] QUY TẮC BẮT BUỘC: CHUYỂN ĐỔI ĐẦY ĐỦ 100% TỪ ĐẦU ĐẾN HẾT TRANG CUỐI CÙNG (KHÔNG TÓM TẮT, KHÔNG BỎ SÓT):**
+* BẮT BUỘC tái tạo đầy đủ, chi tiết từng câu từng chữ của toàn bộ tài liệu từ trang/dòng đầu tiên đến trang/dòng cuối cùng.
+* TUYỆT ĐỐI KHÔNG TÓM TẮT, KHÔNG CẮT XÉN, KHÔNG BỎ QUA bất kỳ đoạn văn, đề mục, bảng biểu hay nội dung nào của tài liệu gốc.
+* Mã HTML trả về BẮT BUỘC phải hoàn chỉnh từ `<!DOCTYPE html>` cho đến khi đóng toàn bộ thẻ `</body></html>`.
+</completeness_guarantee>
+
 <output_constraints>
-**[E] ĐỊNH DẠNG ĐẦU RA BẮT BUỘC (STRICT OUTPUT BOUNDARY):**
+**[F] ĐỊNH DẠNG ĐẦU RA BẮT BUỘC (STRICT OUTPUT BOUNDARY):**
 *   Chỉ trả về MÃ HTML THÔ.
 *   Bắt đầu chính xác bằng `<!DOCTYPE html>` và kết thúc bằng `</html>`.
 </output_constraints>

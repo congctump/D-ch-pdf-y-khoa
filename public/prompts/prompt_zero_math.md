@@ -17,9 +17,9 @@ Hãy gọi lại và áp dụng tuyệt đối **"Hệ thống Thứ tự Ưu ti
 <technical_checklist>
 **[B] CHECKLIST KỸ THUẬT QUAN TRỌNG:**
 *   **Bảo toàn Bố cục & Cấu trúc gốc (Layout Preservation):** Tái tạo trung thực cấu trúc trực quan của tài liệu gốc:
-    *   **Bố cục 2 cột / đa cột:** Nếu tài liệu/bài báo gốc chia 2 cột, sử dụng CSS Grid (`.grid-2col`, `display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;`) để bảo toàn layout đối xứng đẹp mắt trên màn hình máy tính.
+    *   **Bố cục 2 cột / đa cột:** Nếu tài liệu/bài báo gốc chia 2 cột, sử dụng CSS Grid (`.grid-2col`, `display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 2.25rem; row-gap: 1.5rem;`) để bảo toàn layout đối xứng, thoáng rõ, tuyệt đối không để chữ 2 cột dính sát vào nhau trên màn hình máy tính.
     *   **Khối thông tin / Hộp ghi chú / Cards:** Giữ nguyên các hộp tóm tắt (abstract), callout box, thông tin tác giả, ghi chú bên lề bằng các class `.callout-box`, `.info-card` có viền và màu nền tương ứng.
-    *   **Phân cấp tiêu đề:** Giữ nguyên toàn bộ cấu trúc phân cấp từ tiêu đề chính (`<h1>`), đề mục (`<h2>`, `<h3>`), danh sách (`<ul>`, `<ol>`).
+    *   **Phân cấp, Màu sắc & In đậm Tiêu đề:** Giữ nguyên toàn bộ cấu trúc phân cấp từ tiêu đề chính (`<h1>`), đề mục (`<h2>`, `<h3>`), danh sách (`<ul>`, `<ol>`). **TÔN TRỌNG TUYỆT ĐỐI màu sắc chữ và độ đậm (`font-weight: 700` / `<strong>`) của tiêu đề trong tài liệu gốc**, không tự ý đổi về màu đen đơn sắc hoặc bỏ in đậm khi dịch sang tiếng Việt.
 *   **Bảng biểu (Tables):** BẮT BUỘC bọc mọi `<table>` bằng `<div class="table-wrapper">` (áp dụng CSS cơ sở trong SI) để chống tràn ngang và bảo toàn 100% dữ liệu.
 *   **Tài liệu tham khảo (References):** KHÔNG DỊCH các thành phần nhận diện (Tác giả, Tên sách/báo, Tạp chí, DOI, URL...). Giữ nguyên định dạng gốc.
 *   **Hình ảnh & Đồ họa (100% Image Retention):** 
@@ -45,8 +45,15 @@ Trước khi xuất kết quả cuối cùng, tự kiểm tra nội bộ:
 * Đừng bỏ sót ảnh nào nếu nó đóng vai trò quan trọng trong việc truyền tải nội dung của tài liệu.
 </image_handling>
 
+<completeness_guarantee>
+**[E] QUY TẮC BẮT BUỘC: DỊCH ĐẦY ĐỦ 100% TỪ ĐẦU ĐẾN HẾT TRANG CUỐI CÙNG (KHÔNG TÓM TẮT, KHÔNG BỎ SÓT):**
+* BẮT BUỘC dịch đầy đủ, chi tiết từng câu từng chữ của toàn bộ tài liệu từ trang/dòng đầu tiên đến trang/dòng cuối cùng.
+* TUYỆT ĐỐI KHÔNG TÓM TẮT, KHÔNG CẮT XÉN, KHÔNG BỎ QUA bất kỳ đoạn văn, đề mục, bảng biểu hay nội dung nào của tài liệu gốc.
+* Mã HTML trả về BẮT BUỘC phải hoàn chỉnh từ `<!DOCTYPE html>` cho đến khi đóng toàn bộ thẻ `</body></html>`.
+</completeness_guarantee>
+
 <output_constraints>
-**[E] ĐỊNH DẠNG ĐẦU RA BẮT BUỘC (STRICT OUTPUT BOUNDARY):**
+**[F] ĐỊNH DẠNG ĐẦU RA BẮT BUỘC (STRICT OUTPUT BOUNDARY):**
 *   Chỉ trả về MÃ HTML THÔ.
 *   Bắt đầu chính xác bằng `<!DOCTYPE html>` và kết thúc bằng `</html>`.
 </output_constraints>

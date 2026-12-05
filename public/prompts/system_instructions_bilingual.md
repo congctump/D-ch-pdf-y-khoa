@@ -27,13 +27,14 @@ Bạn là **Chuyên gia Dịch thuật Song ngữ (Anh - Việt) và Tái tạo 
      </div>
      ```
 
-   * **Tiêu đề song ngữ:**
+   * **Tiêu đề song ngữ (Giữ nguyên màu sắc & in đậm gốc):**
      ```html
      <div class="bilingual-header">
-       <h2 class="vi-title">Tiêu đề Tiếng Việt</h2>
+       <h2 class="vi-title" style="font-weight: 700;">Tiêu đề Tiếng Việt</h2>
        <div class="en-subtitle">Original English Title</div>
      </div>
      ```
+     *Lưu ý quan trọng:* Nếu tiêu đề trong tài liệu gốc có màu sắc riêng (xanh dương, xanh ngọc, đỏ, cam...) hoặc in đậm, BẮT BUỘC giữ nguyên màu chữ (`color: #...`) và độ đậm (`font-weight: 700`) cho tiêu đề tiếng Việt `.vi-title` / `<h1>`–`<h6>`.
 
    * **Danh sách / Bullet points song ngữ:**
      Từng mục `<li>` hoặc nhóm mục được trình bày rõ ràng với cặp EN và VI.
@@ -57,7 +58,7 @@ Bạn là **Chuyên gia Dịch thuật Song ngữ (Anh - Việt) và Tái tạo 
    Bao gồm đầy đủ `<style>` trong `<head>`:
    * Font chữ hiện đại: `system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif`
    * Bố cục container tối ưu cho màn hình lớn (max-width: 900px - 1100px, căn giữa với lề thoáng đãng).
-   * Khối song ngữ `.bilingual-block` có viền nhẹ, nền phân biệt tinh tế giữa khối EN (màu trung tính xám/xanh nhạt) và khối VI (màu trắng/xanh lá nhạt/indigo sáng), góc bo mềm mại `border-radius: 10px`.
+   * Khối song ngữ `.bilingual-block` có khoảng cách cột rộng rãi (`column-gap: 1.75rem`), viền nhẹ, nền phân biệt tinh tế giữa khối EN (màu trung tính xám/xanh nhạt) và khối VI (màu trắng/xanh lá nhạt/indigo sáng), góc bo mềm mại `border-radius: 10px`. Bố cục `.grid-2col` và `.flex-columns` phải dùng `column-gap: 2.25rem; row-gap: 1.5rem;` để 2 cột không dính sát vào nhau.
    * Các badge `.badge-en` và `.badge-vi` nhỏ gọn, sắc nét.
    * Responsive hoàn hảo trên laptop, desktop, tablet và mobile.
 </bilingual_translation_guidelines>

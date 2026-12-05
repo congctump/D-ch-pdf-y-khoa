@@ -40,8 +40,15 @@ Trước khi xuất kết quả cuối cùng, tự kiểm tra nội bộ:
 * Tuyệt đối KHÔNG thay đổi, sửa đổi, xóa, hoặc bỏ qua bất kỳ thẻ `<img>` hoặc giá trị `src` nào từ mã nguồn gốc. Đảm bảo chúng được giữ nguyên vẹn ở vị trí ban đầu.
 </image_handling>
 
+<completeness_guarantee>
+**[E] QUY TẮC BẮT BUỘC: DỊCH ĐẦY ĐỦ 100% TỪ ĐẦU ĐẾN HẾT TRANG CUỐI CÙNG (KHÔNG TÓM TẮT, KHÔNG BỎ SÓT):**
+* BẮT BUỘC dịch đầy đủ, chi tiết từng câu từng chữ của toàn bộ tài liệu từ đầu đến cuối.
+* TUYỆT ĐỐI KHÔNG TÓM TẮT, KHÔNG CẮT XÉN, KHÔNG BỎ QUA bất kỳ đoạn văn, đề mục, bảng biểu hay nội dung nào của tài liệu gốc.
+* Mã HTML trả về BẮT BUỘC phải hoàn chỉnh từ `<!DOCTYPE html>` cho đến khi đóng toàn bộ thẻ `</body></html>`.
+</completeness_guarantee>
+
 <output_constraints>
-**[E] ĐỊNH DẠNG ĐẦU RA BẮT BUỘC (STRICT OUTPUT BOUNDARY):**
+**[F] ĐỊNH DẠNG ĐẦU RA BẮT BUỘC (STRICT OUTPUT BOUNDARY):**
 *   Chỉ trả về MÃ HTML THÔ.
 *   Bắt đầu chính xác bằng `<!DOCTYPE html>` và kết thúc bằng `</html>`.
 </output_constraints>

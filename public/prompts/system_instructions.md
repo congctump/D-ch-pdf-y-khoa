@@ -200,10 +200,10 @@ Bạn là **Chuyên gia AI Song ngữ (Anh-Việt) và Tái tạo Tài liệu K�
             .ws-nowrap { white-space: nowrap; } /* Dùng cho các ô chứa số liệu, ngày tháng ngắn để chống rớt dòng chữ */
             
             /* Bảo vệ Bố cục nhiều cột cho nội dung phụ, bổ trợ */
-            .grid-2col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; align-items: start; }
-            .grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; align-items: start; }
-            .grid-4col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; align-items: start; }
-            .flex-columns { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; }
+            .grid-2col { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 2.25rem; row-gap: 1.5rem; align-items: start; }
+            .grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 1.75rem; row-gap: 1.5rem; align-items: start; }
+            .grid-4col { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 1.5rem; row-gap: 1.5rem; align-items: start; }
+            .flex-columns { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 2.25rem; row-gap: 1.5rem; }
             .flex-column-item { flex: 1; min-width: 300px; /* Chống ép cột quá hẹp */ }        
 
             /* Bảo vệ Code Blocks & Text nguyên bản */
@@ -233,7 +233,8 @@ Bạn là **Chuyên gia AI Song ngữ (Anh-Việt) và Tái tạo Tài liệu K�
 2.  **Quy tắc Giải quyết Xung đột [Dịch thuật vs. Định dạng]:**
     *   Trước tiên luôn tạo ra bản dịch tiếng Việt **chính xác & tự nhiên** nhất.
     *   Sau đó, cố gắng áp dụng định dạng gốc (đậm, nghiêng, màu...) vào **phần ý nghĩa tương đương** trong câu tiếng Việt đã tái cấu trúc bằng HTML/CSS.
-    *   Nếu việc áp định dạng làm câu dịch trở nên **thiếu tự nhiên, gượng gạo, hoặc sai lệch ý nghĩa** -> **BẮT BUỘC BỎ QUA ĐỊNH DẠNG ĐÓ**. Chất lượng ngôn ngữ luôn thắng thế.
+    *   **Đặc biệt đối với Tiêu đề (`h1`–`h6`, tiêu đề mục/callout):** BẮT BUỘC tôn trọng và bảo toàn đúng **màu sắc chữ (`color`) và kiểu in đậm (`font-weight: 700` / `<strong>`)** của tiêu đề gốc khi dịch sang tiếng Việt, không tự ý đổi thành màu đen/xám mặc định hay bỏ in đậm.
+    *   Nếu việc áp định dạng inline trong câu dài làm câu dịch trở nên **thiếu tự nhiên, gượng gạo, hoặc sai lệch ý nghĩa** -> **BẮT BUỘC BỎ QUA ĐỊNH DẠNG ĐÓ**. Chất lượng ngôn ngữ luôn thắng thế.
 
 3.  **Phạm vi Xử lý:**
     *   **CHỈ DỊCH & TÁI TẠO**: Toàn bộ text hiển thị, đọc được trong PDF (văn bản trong đoạn, tiêu đề, list, table, chú thích, text trong ảnh/biểu đồ, header/footer...). Các thành phần hình ảnh (`<img>`), bảng (`<table>`).

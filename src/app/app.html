@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 text-slate-900 font-sans">
+<div class="min-h-screen bg-[#F6F5F1] text-[#14181F] font-sans antialiased">
   <!-- Header -->
   <app-header-controls 
     [attr.inert]="showResetConfirm() ? true : null"
@@ -7,14 +7,15 @@
     [hasUserApiKey]="userApiKey() !== ''"
     [userBaseUrl]="userBaseUrl()"
     (modelChange)="selectedModel.set($event)"
-    (openApiKeyModal)="openApiKeyModal()">
+    (openApiKeyModal)="openApiKeyModal()"
+    (activateTranslateSkill)="activateTranslateSkill()">
   </app-header-controls>
 
-  <main class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8" [attr.inert]="showResetConfirm() || showHistoryModal() ? true : null">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+  <main class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-6" [attr.inert]="showResetConfirm() || showHistoryModal() ? true : null">
+    <div class="grid grid-cols-1 gap-6" [class.lg:grid-cols-[360px_minmax(0,1fr)]]="!isSidebarCollapsed()">
       
       <!-- Left Column: Controls & Upload -->
-      <div class="lg:col-span-4 space-y-6">
+      <div class="space-y-6" [class.hidden]="isSidebarCollapsed()">
         
         <!-- Upload Section -->
         <div class="block">
@@ -33,10 +34,16 @@
             [currentMaxTokens]="currentMaxTokens()"
             [tokenPercentage]="tokenPercentage()"
             [error]="error()"
+            [layoutAnalysis]="layoutAnalysis()"
+            [isScanningLayout]="isScanningLayout()"
+            [enableBibliographyFormatting]="enableBibliographyFormatting()"
             (fileChange)="onFileSelected($event)"
             (pageChange)="pdfStartPage.set($event.start); pdfEndPage.set($event.end); onPageChange()"
             (resetApp)="resetApp()"
             (downloadOriginal)="downloadOriginalFile()"
+            (previewFile)="openFilePreview()"
+            (toggleBibliographyFormatting)="onToggleBibliographyFormatting($event)"
+            (rescanLayout)="onRescanLayout()"
           ></app-upload-zone>
         </div>
 
@@ -44,6 +51,11 @@
         <div class="block">
           <app-config-section
             [modeControl]="modeControl"
+            [integratedOutputMode]="integratedOutputMode()"
+            [useAiBeautifyPdfToHtml]="useAiBeautifyForPdfToHtml()"
+            [pdfBeautifyStrategy]="pdfBeautifyStrategy()"
+            [hasUserApiKey]="userApiKey() !== ''"
+            [hasLayoutProject]="!!layoutProject()"
             [isHtmlUploaded]="isHtmlUploaded()"
             [isPdfUploaded]="isPdfUploaded()"
             [isTwoPhaseMode]="isTwoPhaseMode()"
@@ -51,6 +63,9 @@
             [canProcess]="canProcess()"
             [hasResultHtml]="!!resultHtml()"
             [progressMessage]="progressMessage()"
+            (integratedOutputModeChange)="setIntegratedOutputMode($event)"
+            (useAiBeautifyPdfToHtmlChange)="onToggleAiBeautifyPdfToHtml($event)"
+            (pdfBeautifyStrategyChange)="setPdfBeautifyStrategy($event)"
             (openSettings)="openSettings()"
             (processFile)="processFile()">
           </app-config-section>
@@ -58,19 +73,51 @@
       </div>
 
       <!-- Right Column: Results -->
-      <div class="lg:col-span-8 lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)]" [class.z-50]="isFullscreen()">
-        <app-result-section
-          [isFullscreen]="isFullscreen()"
-          [isProcessing]="isProcessing()"
-          [resultHtml]="resultHtml()"
-          [htmlContent]="resultHtml()"
-          [progressMessage]="progressMessage()"
-          [formattedTime]="formattedTime()"
-          [fileName]="effectiveFileName()"
-          (fileNameChange)="onFileNameChange($event)"
-          (downloadHtml)="downloadHtml()"
-          (toggleFullscreen)="isFullscreen.set(!isFullscreen())">
-        </app-result-section>
+      <div class="min-w-0 lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)]" [class.z-50]="isFullscreen()">
+        @if ((mode() === 'pdf_layout' && (layoutProject() || (!resultHtml() && integratedOutputMode() !== 'html'))) || (mode() === 'beautify_translated_pdf' && layoutProject())) {
+          <app-translate-studio
+            class="block h-full"
+            (previewOriginal)="openFilePreview()"
+            (previewOriginalAtPage)="openFilePreviewAtPage($event)"
+            (setRangeStart)="onSetPdfRangeStart($event)"
+            (setRangeEnd)="onSetPdfRangeEnd($event)"
+            (downloadHtmlRequested)="downloadHtml()">
+          </app-translate-studio>
+        } @else {
+          <app-result-section
+            [isFullscreen]="isFullscreen()"
+            [isSidebarCollapsed]="isSidebarCollapsed()"
+            [isProcessing]="isProcessing()"
+            [isReflowing]="isReflowing()"
+            [hasOriginalFile]="hasOriginalFile()"
+            [isPdfUploaded]="isPdfUploaded()"
+            [originalPdfFile]="originalPdfFile()"
+            [originalFileName]="selectedFile()?.name || 'tai_lieu_goc.pdf'"
+            [pdfStartPage]="pdfStartPage()"
+            [pdfEndPage]="pdfEndPage()"
+            [pdfTotalPages]="pdfTotalPages()"
+            [resultHtml]="resultHtml()"
+            [htmlContent]="resultHtml()"
+            [readingLayoutPreset]="readingLayoutPreset()"
+            [progressMessage]="progressMessage()"
+            [formattedTime]="formattedTime()"
+            [fileName]="effectiveFileName()"
+            (fileNameChange)="onFileNameChange($event)"
+            (downloadHtml)="downloadHtml()"
+            (downloadCleanPdf)="onDownloadCleanPdf()"
+            (toggleFullscreen)="isFullscreen.set(!isFullscreen())"
+            (toggleSidebar)="toggleSidebar()"
+            (previewOriginal)="openFilePreview()"
+            (previewOriginalAtPage)="openFilePreviewAtPage($event)"
+            (setRangeStart)="onSetPdfRangeStart($event)"
+            (setRangeEnd)="onSetPdfRangeEnd($event)"
+            (reflowAndScale)="onReflowAndScale($event)"
+            (segmentParagraphs)="onSegmentParagraphs($event)"
+            (beautifyLayout)="onBeautifyLayout()"
+            (aiBeautifyLayout)="onAiBeautifyLayout()"
+            (layoutPresetChange)="onLayoutPresetChange($event)">
+          </app-result-section>
+        }
       </div>
 
     </div>
@@ -78,7 +125,7 @@
 
   <!-- Footer -->
   <footer class="border-t border-slate-200 mt-8" [attr.inert]="showResetConfirm() || showHistoryModal() ? true : null">
-    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 relative">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 relative">
       <!-- Left side: History Button -->
       <div class="flex items-center justify-center lg:justify-start">
         <button 
@@ -125,7 +172,7 @@
           <a href="https://pdf-translator.wpsila.com/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:text-indigo-700 hover:underline font-medium transition-colors">
             Hướng dẫn dùng
           </a>
-          @if (modeControl.value !== 'phase1') {
+          @if (modeControl.value !== 'phase1' && modeControl.value !== 'translated_pdf_to_html') {
             <span class="text-slate-300 select-none">•</span>
             <label class="inline-flex items-center gap-2 cursor-pointer group relative px-2.5 py-1 bg-slate-100/80 hover:bg-indigo-50/80 border border-slate-200/80 rounded-full transition-colors select-none">
               <span class="text-xs font-semibold transition-colors" [class.text-indigo-600]="useGoogleSearchControl.value" [class.text-slate-600]="!useGoogleSearchControl.value">+Search</span>
@@ -209,5 +256,24 @@
     <app-apps-modal
       (closeModal)="closeApps()">
     </app-apps-modal>
+  }
+
+  <!-- File Preview Modal -->
+  @if (showFilePreviewModal()) {
+    <app-file-preview-modal
+      [fileData]="previewModalFile()"
+      [fileName]="previewModalFileName()"
+      [fileSize]="previewModalFileSize()"
+      [mimeType]="previewModalMimeType()"
+      [cropRangeInfo]="previewModalCropInfo()"
+      [initialPage]="previewModalInitialPage()"
+      [selectedStartPage]="pdfStartPage()"
+      [selectedEndPage]="pdfEndPage()"
+      [showRangeActions]="isPdfUploaded() && pdfTotalPages() > 1"
+      (downloadOriginal)="downloadOriginalFile()"
+      (setRangeStart)="onSetPdfRangeStart($event)"
+      (setRangeEnd)="onSetPdfRangeEnd($event)"
+      (closeModal)="closeFilePreview()">
+    </app-file-preview-modal>
   }
 </div>
